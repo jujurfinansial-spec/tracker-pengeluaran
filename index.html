@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker Pengeluaran Bulanan — Jujur Finansial</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:  #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #f0efe9;
+    --text:  #1a1a18;
+    --text2: #6b6b67;
+    --text3: #9b9b96;
+    --border:  rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --purple-light: #EEEDFE; --purple-mid: #7F77DD; --purple-dark: #3C3489; --purple-border: #AFA9EC;
+    --green-light:  #EAF3DE; --green-dark:  #3B6D11; --green-border:  #97C459;
+    --amber-light:  #FAEEDA; --amber-dark:  #854F0B; --amber-border:  #EF9F27;
+    --red-light:    #FCEBEB; --red-dark:    #A32D2D; --red-border:    #F09595;
+    --blue-light:   #E6F1FB; --blue-dark:   #185FA5;
+    --teal: #1D9E75; --amber-bar: #EF9F27; --blue-bar: #378ADD; --red-bar: #E24B4A; --gray-bar: #888780;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:  #1e1e1c; --bg2: #2a2a27; --bg3: #232320;
+      --text: #f0efe9; --text2: #a0a09a; --text3: #6b6b67;
+      --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.20);
+      --purple-light: #26215C; --purple-mid: #7F77DD; --purple-dark: #CECBF6; --purple-border: #534AB7;
+      --green-light:  #173404; --green-dark:  #C0DD97; --green-border:  #3B6D11;
+      --amber-light:  #412402; --amber-dark:  #FAC775; --amber-border:  #854F0B;
+      --red-light:    #501313; --red-dark:    #F7C1C1; --red-border:    #A32D2D;
+      --blue-light:   #042C53; --blue-dark:   #85B7EB;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .page { max-width: 720px; margin: 0 auto; }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 2rem 1.5rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .header-tag { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  .header h1 { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .header p { font-size: 14px; color: var(--text2); }
+
+  /* SECTIONS */
+  .section {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-size: 12px; font-weight: 600; color: var(--text2);
+    text-transform: uppercase; letter-spacing: .07em;
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 6px;
+  }
+
+  /* METRICS */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .metric { background: var(--bg2); border-radius: var(--radius-md); padding: 12px 14px; }
+  .metric-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .metric-value { font-size: 17px; font-weight: 600; color: var(--text); }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* SETTINGS */
+  .settings-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .settings-row label { font-size: 13px; color: var(--text2); min-width: 160px; }
+  select, input[type="number"], input[type="text"], input[type="date"] {
+    padding: 7px 10px; font-size: 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-md);
+    background: var(--bg2); color: var(--text);
+    transition: border-color .15s;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--purple-mid); }
+  input[type="number"] { text-align: right; -moz-appearance: textfield; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-top: 10px; }
+  .progress-track { height: 10px; background: var(--bg2); border-radius: 5px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 100%; border-radius: 5px; transition: width .3s, background .3s; }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); }
+
+  /* ADD FORM */
+  .add-grid { display: grid; grid-template-columns: 1fr 160px 150px 120px auto; gap: 8px; align-items: center; }
+  .add-grid input[type="text"] { width: 100%; }
+  .add-grid input[type="number"] { width: 100%; }
+  .add-grid select { width: 100%; }
+  .add-grid input[type="date"] { width: 100%; }
+  .btn-add {
+    padding: 7px 16px; font-size: 14px; font-weight: 500;
+    background: var(--purple-mid); color: #fff;
+    border: none; border-radius: var(--radius-md); cursor: pointer;
+    white-space: nowrap; transition: opacity .15s;
+  }
+  .btn-add:hover { opacity: .88; }
+  .add-hint { font-size: 12px; color: var(--text3); margin-top: 8px; }
+
+  /* LIST */
+  .list-header {
+    display: grid; grid-template-columns: 1fr 140px 140px 90px 36px;
+    gap: 8px; font-size: 12px; font-weight: 600; color: var(--text2);
+    padding: 0 0 8px; border-bottom: 0.5px solid var(--border2);
+    margin-bottom: 4px;
+  }
+  .list-header span:nth-child(2) { text-align: right; }
+  .list-item {
+    display: grid; grid-template-columns: 1fr 140px 140px 90px 36px;
+    gap: 8px; align-items: center;
+    padding: 9px 0; border-bottom: 0.5px solid var(--border);
+    font-size: 14px;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .item-name { color: var(--text); }
+  .item-amount { text-align: right; font-weight: 600; color: var(--text); }
+  .item-date { font-size: 13px; color: var(--text2); }
+  .btn-del {
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-size: 18px; padding: 4px 8px;
+    border-radius: 4px; line-height: 1; transition: background .12s;
+  }
+  .btn-del:hover { background: var(--bg2); color: var(--text); }
+  .list-empty { text-align: center; padding: 2.5rem 1rem; color: var(--text3); font-size: 14px; }
+  .list-empty svg { display: block; margin: 0 auto 10px; opacity: .4; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: var(--radius-md); white-space: nowrap;
+  }
+  .cat-makan    { background: var(--amber-light); color: var(--amber-dark); }
+  .cat-transport { background: var(--blue-light);  color: var(--blue-dark); }
+  .cat-tagihan  { background: var(--red-light);   color: var(--red-dark); }
+  .cat-anak     { background: var(--green-light);  color: var(--green-dark); }
+  .cat-kesehatan { background: var(--purple-light); color: var(--purple-dark); }
+  .cat-lainnya  { background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border2); }
+
+  /* CATEGORY BARS */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 13px; color: var(--text); flex: 0 0 130px; display: flex; align-items: center; gap: 6px; }
+  .bar-track { flex: 1; height: 8px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+  .bar-amt { font-size: 13px; color: var(--text2); flex: 0 0 120px; text-align: right; }
+
+  /* VERDICT */
+  .verdict { border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-top: 1rem; }
+  .verdict-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .verdict-body { font-size: 13px; line-height: 1.6; }
+
+  /* FOOTER */
+  .footer { text-align: center; margin-top: 2rem; font-size: 12px; color: var(--text3); }
+  .footer a { color: var(--purple-mid); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* TOTAL ROW */
+  .list-total {
+    display: grid; grid-template-columns: 1fr 140px 140px 90px 36px;
+    gap: 8px; padding: 10px 0 0; margin-top: 4px;
+    border-top: 0.5px solid var(--border2);
+    font-size: 14px; font-weight: 600;
+  }
+  .list-total .item-amount { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .add-grid { grid-template-columns: 1fr 1fr; }
+    .add-grid .btn-add { grid-column: span 2; }
+    .list-header, .list-item, .list-total { grid-template-columns: 1fr 110px 36px; }
+    .list-header span:nth-child(3),
+    .list-header span:nth-child(4),
+    .list-item .item-cat,
+    .list-item .item-date,
+    .list-total span:nth-child(3),
+    .list-total span:nth-child(4) { display: none; }
+    .bar-label { flex: 0 0 100px; }
+    .bar-amt { flex: 0 0 90px; }
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .btn-del, .btn-add, .add-grid { display: none; }
+    .section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <p class="header-tag">Jujur Finansial · Tool #2 dari 4</p>
+    <h1>Tracker Pengeluaran Bulanan</h1>
+    <p>Catat setiap pengeluaran, pantau sisa anggaran, dan lihat mana yang paling banyak menguras kantong.</p>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="section">
+    <div class="section-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Pengaturan bulan ini
+    </div>
+    <div class="settings-row">
+      <label>Periode</label>
+      <select id="sel-month"></select>
+      <select id="sel-year"></select>
+    </div>
+    <div class="settings-row">
+      <label>Total anggaran bulan ini</label>
+      <span style="font-size:13px;color:var(--text2);">Rp</span>
+      <input type="number" id="budget" value="3000000" min="0" step="100000" style="width:160px;" oninput="update()">
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+      <div class="progress-labels"><span id="prog-spent">Rp 0 terpakai</span><span id="prog-left">Rp 0 sisa</span></div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Total pengeluaran</div>
+      <div class="metric-value" id="m-total">Rp 0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Sisa anggaran</div>
+      <div class="metric-value" id="m-sisa">Rp 0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Transaksi</div>
+      <div class="metric-value" id="m-count">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Rata-rata / hari</div>
+      <div class="metric-value" id="m-avg">Rp 0</div>
+      <div class="metric-sub" id="m-day"></div>
+    </div>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="section">
+    <div class="section-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Tambah pengeluaran
+    </div>
+    <div class="add-grid">
+      <input type="text" id="inp-name" placeholder="Nama pengeluaran..." maxlength="60">
+      <input type="number" id="inp-amount" placeholder="Nominal" min="0" step="1000" style="text-align:right;">
+      <select id="inp-cat">
+        <option value="makan">Makan &amp; minum</option>
+        <option value="transport">Transportasi</option>
+        <option value="tagihan">Tagihan</option>
+        <option value="anak">Anak &amp; keluarga</option>
+        <option value="kesehatan">Kesehatan</option>
+        <option value="lainnya">Lainnya</option>
+      </select>
+      <input type="date" id="inp-date">
+      <button class="btn-add" onclick="addItem()">+ Tambah</button>
+    </div>
+    <p class="add-hint">Tekan Enter atau klik Tambah setelah mengisi semua kolom.</p>
+  </div>
+
+  <!-- LIST -->
+  <div class="section">
+    <div class="section-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg>
+      Daftar pengeluaran
+    </div>
+    <div class="list-header">
+      <span>Keterangan</span>
+      <span style="text-align:right;">Nominal</span>
+      <span>Kategori</span>
+      <span>Tanggal</span>
+      <span></span>
+    </div>
+    <div id="item-list"></div>
+  </div>
+
+  <!-- CATEGORY BREAKDOWN -->
+  <div class="section">
+    <div class="section-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="4" height="18" rx="1"/><rect x="9" y="8" width="4" height="13" rx="1"/><rect x="16" y="12" width="4" height="9" rx="1"/></svg>
+      Pengeluaran per kategori
+    </div>
+    <div id="cat-bars"></div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="verdict" id="verdict-box" style="background:var(--bg2);border:0.5px solid var(--border);">
+    <div class="verdict-title" id="verdict-title" style="color:var(--text);">Belum ada data pengeluaran.</div>
+    <div class="verdict-body" id="verdict-body" style="color:var(--text2);">Mulai catat pengeluaran pertamamu di atas.</div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    Tool #2 dari 4 · Dibuat oleh <a href="https://youtube.com/@jujurfinansial" target="_blank">Jujur Finansial</a> · Gratis untuk viewers 🙌
+  </div>
+
+</div>
+
+<script>
+  const fmt  = n => 'Rp\u00a0' + Math.round(n).toLocaleString('id-ID');
+  const fmtS = n => {
+    if (n >= 1e9) return 'Rp\u00a0' + (n/1e9).toFixed(1) + 'M';
+    if (n >= 1e6) return 'Rp\u00a0' + (n/1e6).toFixed(1) + ' jt';
+    return fmt(n);
+  };
+
+  const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const CAT_LABEL = { makan:'Makan & minum', transport:'Transportasi', tagihan:'Tagihan', anak:'Anak & keluarga', kesehatan:'Kesehatan', lainnya:'Lainnya' };
+  const CAT_COLOR = { makan:'#EF9F27', transport:'#378ADD', tagihan:'#E24B4A', anak:'#639922', kesehatan:'#7F77DD', lainnya:'#888780' };
+  const CAT_CLASS = { makan:'cat-makan', transport:'cat-transport', tagihan:'cat-tagihan', anak:'cat-anak', kesehatan:'cat-kesehatan', lainnya:'cat-lainnya' };
+
+  let items = [
+    { id:1, name:'Belanja dapur', amount:350000, cat:'makan', date:'2025-06-03' },
+    { id:2, name:'Bensin motor', amount:80000, cat:'transport', date:'2025-06-04' },
+    { id:3, name:'Bayar listrik', amount:220000, cat:'tagihan', date:'2025-06-05' },
+    { id:4, name:'Susu & pampers anak', amount:180000, cat:'anak', date:'2025-06-07' },
+    { id:5, name:'Makan siang kantor', amount:75000, cat:'makan', date:'2025-06-09' },
+    { id:6, name:'Obat apotek', amount:55000, cat:'kesehatan', date:'2025-06-10' },
+  ];
+  let nextId = 7;
+
+  const now = new Date();
+  const selMonth = document.getElementById('sel-month');
+  const selYear  = document.getElementById('sel-year');
+
+  MONTHS.forEach((m, i) => {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = m;
+    if (i === now.getMonth()) o.selected = true;
+    selMonth.appendChild(o);
+  });
+  [2024, 2025, 2026, 2027].forEach(y => {
+    const o = document.createElement('option');
+    o.value = y; o.textContent = y;
+    if (y === now.getFullYear()) o.selected = true;
+    selYear.appendChild(o);
+  });
+  selMonth.addEventListener('change', update);
+  selYear.addEventListener('change', update);
+  document.getElementById('inp-date').value = now.toISOString().split('T')[0];
+
+  document.getElementById('inp-name').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+  document.getElementById('inp-amount').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+
+  function addItem() {
+    const name   = document.getElementById('inp-name').value.trim();
+    const amount = parseFloat(document.getElementById('inp-amount').value) || 0;
+    const cat    = document.getElementById('inp-cat').value;
+    const date   = document.getElementById('inp-date').value;
+    if (!name || amount <= 0) { document.getElementById('inp-name').focus(); return; }
+    items.push({ id: nextId++, name, amount, cat, date });
+    document.getElementById('inp-name').value   = '';
+    document.getElementById('inp-amount').value = '';
+    document.getElementById('inp-name').focus();
+    update();
+  }
+
+  function removeItem(id) {
+    items = items.filter(x => x.id !== id);
+    update();
+  }
+
+  function update() {
+    const month  = parseInt(selMonth.value);
+    const year   = parseInt(selYear.value);
+    const budget = parseFloat(document.getElementById('budget').value) || 0;
+
+    const filtered = items.filter(x => {
+      if (!x.date) return true;
+      const d = new Date(x.date);
+      return d.getMonth() === month && d.getFullYear() === year;
+    });
+
+    const total = filtered.reduce((s, x) => s + x.amount, 0);
+    const sisa  = budget - total;
+    const pct   = budget > 0 ? Math.min(Math.round((total / budget) * 100), 100) : 0;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const avgDay = filtered.length > 0 ? Math.round(total / daysInMonth) : 0;
+
+    document.getElementById('m-total').textContent = fmtS(total);
+    const sisaEl = document.getElementById('m-sisa');
+    sisaEl.textContent = fmtS(Math.abs(sisa));
+    sisaEl.style.color = sisa < 0 ? '#E24B4A' : 'var(--text)';
+    document.getElementById('m-count').textContent = filtered.length + ' transaksi';
+    document.getElementById('m-avg').textContent   = fmtS(avgDay);
+    document.getElementById('m-day').textContent   = 'per hari (' + daysInMonth + ' hari)';
+
+    const progFill = document.getElementById('prog-fill');
+    progFill.style.width      = pct + '%';
+    progFill.style.background = pct >= 100 ? '#E24B4A' : pct >= 80 ? '#EF9F27' : '#1D9E75';
+    document.getElementById('prog-spent').textContent = fmt(total) + ' terpakai (' + pct + '%)';
+    document.getElementById('prog-left').textContent  = sisa >= 0
+      ? fmt(sisa) + ' sisa'
+      : fmt(Math.abs(sisa)) + ' over budget';
+
+    const listEl = document.getElementById('item-list');
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="list-empty">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Belum ada pengeluaran di ${MONTHS[month]} ${year}
+      </div>`;
+    } else {
+      const sorted = [...filtered].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      listEl.innerHTML = sorted.map(x => {
+        const d = x.date ? new Date(x.date).toLocaleDateString('id-ID', { day:'numeric', month:'short' }) : '—';
+        return `<div class="list-item">
+          <span class="item-name">${x.name}</span>
+          <span class="item-amount">${fmt(x.amount)}</span>
+          <span class="item-cat"><span class="badge ${CAT_CLASS[x.cat]}">${CAT_LABEL[x.cat]}</span></span>
+          <span class="item-date">${d}</span>
+          <button class="btn-del" onclick="removeItem(${x.id})" title="Hapus">×</button>
+        </div>`;
+      }).join('') + `<div class="list-total">
+        <span>Total</span>
+        <span class="item-amount">${fmt(total)}</span>
+        <span></span><span></span><span></span>
+      </div>`;
+    }
+
+    const cats   = {};
+    filtered.forEach(x => { cats[x.cat] = (cats[x.cat] || 0) + x.amount; });
+    const catSorted = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+    const barsEl = document.getElementById('cat-bars');
+    if (catSorted.length === 0) {
+      barsEl.innerHTML = '<div class="list-empty" style="padding:1.5rem 0;">Belum ada data kategori</div>';
+    } else {
+      const maxAmt = catSorted[0][1];
+      barsEl.innerHTML = catSorted.map(([cat, amt]) => {
+        const pctBar   = maxAmt > 0 ? Math.round((amt / maxAmt) * 100) : 0;
+        const pctTotal = total > 0  ? Math.round((amt / total) * 100)  : 0;
+        return `<div class="bar-row">
+          <div class="bar-label"><span class="badge ${CAT_CLASS[cat]}">${CAT_LABEL[cat]}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pctBar}%;background:${CAT_COLOR[cat]};"></div></div>
+          <div class="bar-amt">${fmtS(amt)} <span style="font-size:11px;color:var(--text3);">${pctTotal}%</span></div>
+        </div>`;
+      }).join('');
+    }
+
+    const vbox   = document.getElementById('verdict-box');
+    const vtitle = document.getElementById('verdict-title');
+    const vbody  = document.getElementById('verdict-body');
+    const topCat = catSorted[0];
+
+    if (filtered.length === 0) {
+      vbox.style.cssText = 'border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-top:1rem;border:0.5px solid var(--border);background:var(--bg2);';
+      vtitle.style.color = 'var(--text)'; vtitle.textContent = 'Belum ada data pengeluaran.';
+      vbody.style.color  = 'var(--text2)'; vbody.textContent = 'Mulai catat pengeluaran pertamamu di atas.';
+    } else if (pct >= 100) {
+      vbox.style.cssText = 'border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-top:1rem;border:0.5px solid var(--red-border);background:var(--red-light);';
+      vtitle.style.color = 'var(--red-dark)'; vtitle.textContent = '⚠️ Anggaran bulan ini sudah habis';
+      vbody.style.color  = 'var(--red-dark)';
+      vbody.textContent  = `Over budget ${fmt(Math.abs(sisa))}. Pos terbesar: ${CAT_LABEL[topCat[0]]} (${fmtS(topCat[1])}). Tahan pengeluaran non-esensial sampai akhir bulan.`;
+    } else if (pct >= 80) {
+      vbox.style.cssText = 'border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-top:1rem;border:0.5px solid var(--amber-border);background:var(--amber-light);';
+      vtitle.style.color = 'var(--amber-dark)'; vtitle.textContent = '🟡 Anggaran hampir habis — hati-hati';
+      vbody.style.color  = 'var(--amber-dark)';
+      vbody.textContent  = `Sudah terpakai ${pct}% dari anggaran, sisa ${fmt(sisa)}. Pos terbesar: ${CAT_LABEL[topCat[0]]} (${fmtS(topCat[1])}). Pertimbangkan rem pengeluaran variabel.`;
+    } else if (pct <= 50) {
+      vbox.style.cssText = 'border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-top:1rem;border:0.5px solid var(--green-border);background:var(--green-light);';
+      vtitle.style.color = 'var(--green-dark)'; vtitle.textContent = '✅ Pengeluaran masih terkendali';
+      vbody.style.color  = 'var(--green-dark)';
+      vbody.textContent  = `Baru ${pct}% dari anggaran terpakai, sisa ${fmt(sisa)}. Bagus! Pastikan sisa ini tidak habis di akhir bulan untuk hal konsumtif.`;
+    } else {
+      vbox.style.cssText = 'border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-top:1rem;border:0.5px solid var(--border2);background:var(--bg2);';
+      vtitle.style.color = 'var(--text)'; vtitle.textContent = '📊 Pengeluaran berjalan normal';
+      vbody.style.color  = 'var(--text2)';
+      vbody.textContent  = `Sudah ${pct}% dari anggaran, sisa ${fmt(sisa)}. Pos terbesar: ${CAT_LABEL[topCat[0]]} (${fmtS(topCat[1])}). Pantau terus sampai akhir bulan.`;
+    }
+  }
+
+  update();
+</script>
+</body>
+</html>
