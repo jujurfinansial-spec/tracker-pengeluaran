@@ -19,7 +19,8 @@
     --radius-md: 8px;
     --radius-lg: 12px;
     --radius-xl: 16px;
-    --purple-light: #EEEDFE; --purple-mid: #7F77DD; --purple-dark: #3C3489; --purple-border: #AFA9EC;
+    --emerald-light: #E3F2ED; --emerald-mid: #0B5C4E; --emerald-dark: #073D34; --emerald-border: #86BFAE;
+    --violet-light: #EEEDFE; --violet-dark: #3C3489;
     --green-light:  #EAF3DE; --green-dark:  #3B6D11; --green-border:  #97C459;
     --amber-light:  #FAEEDA; --amber-dark:  #854F0B; --amber-border:  #EF9F27;
     --red-light:    #FCEBEB; --red-dark:    #A32D2D; --red-border:    #F09595;
@@ -32,7 +33,8 @@
       --bg:  #1e1e1c; --bg2: #2a2a27; --bg3: #232320;
       --text: #f0efe9; --text2: #a0a09a; --text3: #6b6b67;
       --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.20);
-      --purple-light: #26215C; --purple-mid: #7F77DD; --purple-dark: #CECBF6; --purple-border: #534AB7;
+      --emerald-light: #0E2621; --emerald-mid: #2FAF8F; --emerald-dark: #A8E0CF; --emerald-border: #1F7A64;
+      --violet-light: #26215C; --violet-dark: #CECBF6;
       --green-light:  #173404; --green-dark:  #C0DD97; --green-border:  #3B6D11;
       --amber-light:  #412402; --amber-dark:  #FAC775; --amber-border:  #854F0B;
       --red-light:    #501313; --red-dark:    #F7C1C1; --red-border:    #A32D2D;
@@ -96,7 +98,7 @@
     background: var(--bg2); color: var(--text);
     transition: border-color .15s;
   }
-  select:focus, input:focus { outline: none; border-color: var(--purple-mid); }
+  select:focus, input:focus { outline: none; border-color: var(--emerald-mid); }
   input[type="number"] { text-align: right; -moz-appearance: textfield; }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
@@ -115,7 +117,7 @@
   .add-grid input[type="date"] { width: 100%; }
   .btn-add {
     padding: 7px 16px; font-size: 14px; font-weight: 500;
-    background: var(--purple-mid); color: #fff;
+    background: var(--emerald-mid); color: #fff;
     border: none; border-radius: var(--radius-md); cursor: pointer;
     white-space: nowrap; transition: opacity .15s;
   }
@@ -158,7 +160,7 @@
   .cat-transport { background: var(--blue-light);  color: var(--blue-dark); }
   .cat-tagihan  { background: var(--red-light);   color: var(--red-dark); }
   .cat-anak     { background: var(--green-light);  color: var(--green-dark); }
-  .cat-kesehatan { background: var(--purple-light); color: var(--purple-dark); }
+  .cat-kesehatan { background: var(--violet-light); color: var(--violet-dark); }
   .cat-lainnya  { background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border2); }
 
   /* CATEGORY BARS */
@@ -175,7 +177,7 @@
 
   /* FOOTER */
   .footer { text-align: center; margin-top: 2rem; font-size: 12px; color: var(--text3); }
-  .footer a { color: var(--purple-mid); text-decoration: none; }
+  .footer a { color: var(--emerald-mid); text-decoration: none; }
   .footer a:hover { text-decoration: underline; }
 
   /* TOTAL ROW */
@@ -235,6 +237,7 @@
       <span style="font-size:13px;color:var(--text2);">Rp</span>
       <input type="number" id="budget" value="3000000" min="0" step="100000" style="width:160px;" oninput="update()">
     </div>
+    <p class="add-hint" id="budget-hint" style="margin:-4px 0 10px;"></p>
     <div class="progress-wrap">
       <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
       <div class="progress-labels"><span id="prog-spent">Rp 0 terpakai</span><span id="prog-left">Rp 0 sisa</span></div>
@@ -319,6 +322,7 @@
   <!-- FOOTER -->
   <div class="footer">
     Tool #2 dari 4 · Dibuat oleh <a href="https://youtube.com/@jujurfinansial" target="_blank">Jujur Finansial</a> · Gratis untuk viewers 🙌
+    <br><span style="opacity:.8">🔒 Data kamu cuma tersimpan di browser ini — nggak dikirim atau disimpan di server kami.</span>
   </div>
 
 </div>
@@ -330,6 +334,22 @@
     if (n >= 1e6) return 'Rp\u00a0' + (n/1e6).toFixed(1) + ' jt';
     return fmt(n);
   };
+
+  // === Jujur Finansial: shared data (localStorage, 1 origin dipakai semua tool) ===
+  const JF_KEY = 'jf_data';
+  function jfLoad() {
+    try {
+      const raw = localStorage.getItem(JF_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function jfSave(section, data) {
+    try {
+      const all = jfLoad();
+      all[section] = Object.assign({}, all[section] || {}, data, { updated_at: new Date().toISOString() });
+      localStorage.setItem(JF_KEY, JSON.stringify(all));
+    } catch (e) { /* storage penuh/nonaktif -> tool tetap jalan normal tanpa simpan */ }
+  }
 
   const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   const CAT_LABEL = { makan:'Makan & minum', transport:'Transportasi', tagihan:'Tagihan', anak:'Anak & keluarga', kesehatan:'Kesehatan', lainnya:'Lainnya' };
@@ -345,6 +365,23 @@
     { id:6, name:'Obat apotek', amount:55000, cat:'kesehatan', date:'2025-06-10' },
   ];
   let nextId = 7;
+
+  function loadSavedInputs() {
+    const all = jfLoad();
+    const p = all.pengeluaran;
+    if (p && Array.isArray(p.items) && p.items.length) {
+      items = p.items;
+      nextId = p.next_id || (Math.max(0, ...items.map(x => x.id)) + 1);
+    }
+    if (p && p.budget != null) {
+      document.getElementById('budget').value = p.budget;
+    } else if (all.gaji && ((all.gaji.total_fixed || 0) + (all.gaji.total_var || 0) > 0)) {
+      // belum pernah isi budget sendiri -> saranin dari Kalkulator Gaji (Tool 1), tetap bisa diubah
+      const saran = Math.round((all.gaji.total_fixed || 0) + (all.gaji.total_var || 0));
+      document.getElementById('budget').value = saran;
+      document.getElementById('budget-hint').textContent = 'Disarankan dari Kalkulator Gaji kamu (' + fmtS(saran) + ') — boleh diubah sesuai kebutuhan.';
+    }
+  }
 
   const now = new Date();
   const selMonth = document.getElementById('sel-month');
@@ -403,6 +440,27 @@
     const pct   = budget > 0 ? Math.min(Math.round((total / budget) * 100), 100) : 0;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const avgDay = filtered.length > 0 ? Math.round(total / daysInMonth) : 0;
+
+    // Simpan state sendiri (biar transaksi nggak hilang pas refresh)
+    // + rata-rata pengeluaran bulanan riil (semua bulan yang ada datanya) -> dibaca Tool 3 (Dana Darurat)
+    const byMonth = {};
+    items.forEach(x => {
+      if (!x.date) return;
+      const d = new Date(x.date);
+      const key = d.getFullYear() + '-' + d.getMonth();
+      byMonth[key] = (byMonth[key] || 0) + x.amount;
+    });
+    const monthTotals = Object.values(byMonth);
+    const rataRataBulanan = monthTotals.length > 0
+      ? Math.round(monthTotals.reduce((a, b) => a + b, 0) / monthTotals.length)
+      : total;
+    jfSave('pengeluaran', {
+      items: items,
+      next_id: nextId,
+      budget: budget,
+      bulan_ini_total: total,
+      rata_rata_bulanan: rataRataBulanan
+    });
 
     document.getElementById('m-total').textContent = fmtS(total);
     const sisaEl = document.getElementById('m-sisa');
@@ -495,6 +553,7 @@
     }
   }
 
+  loadSavedInputs();
   update();
 </script>
 </body>
